@@ -1,13 +1,16 @@
 /**
  * Plain TypeScript inference for the size network of "Inverse soot". No ML library.
  *
- *   const model = loadModel(await (await fetch('/models/mono.json')).json());
+ *   const spec = await (await fetch('/models/mono.json')).json();                 // manifest
+ *   const bin = await (await fetch('/models/' + spec.weights.file)).arrayBuffer(); // weights
+ *   const model = loadModel(spec, bin);
  *   const r = model.predict(counts, Tg, p);   // counts: [blue[64], red[64]] noisy gate counts
  *   r.d_nm, r.lo95_nm, r.hi95_nm               // estimate and 95 % interval of the diameter
  *
  * The network is an ensemble of 5 heteroscedastic MLPs; each predicts a Gaussian over ln(d / 1 nm),
  * and the ensemble reports the mixture mean and variance (times a validation-fitted scale).
- * Arithmetic is float64 on the float32 weights. Works in the browser and in Node (needs atob).
+ * The weights are little-endian float32 (float16 is also understood); arithmetic is float64.
+ * Works in the browser and in Node.
  */
 
 export interface Layer {
@@ -31,7 +34,7 @@ export interface ModelSpec {
   var_scale: number;
   gate_samples: number[];
   normalisation: Norm[];
-  weights: { count: number; data: string };
+  weights: { file: string; dtype: 'float32' | 'float16'; count: number; bytes: number };
 }
 
 export interface Prediction {
@@ -43,13 +46,24 @@ export interface Prediction {
   members: { mean: number; variance: number }[];
 }
 
-function decode(data: string, count: number): Float32Array {
-  const bin = atob(data);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const view = new DataView(bytes.buffer);
+/** IEEE 754 half precision to number. */
+function halfToFloat(h: number): number {
+  const s = h & 0x8000 ? -1 : 1;
+  const e = (h >> 10) & 0x1f;
+  const f = h & 0x3ff;
+  if (e === 0) return s * f * 2 ** -24;
+  if (e === 31) return f ? NaN : s * Infinity;
+  return s * (1 + f / 1024) * 2 ** (e - 15);
+}
+
+function decode(buf: ArrayBuffer | ArrayBufferView, dtype: string, count: number, bytes: number): Float32Array {
+  const view = ArrayBuffer.isView(buf) ? new DataView(buf.buffer, buf.byteOffset, buf.byteLength) : new DataView(buf);
+  const size = dtype === 'float16' ? 2 : 4;
+  if (view.byteLength !== bytes || bytes !== size * count)
+    throw new Error(`weights: expected ${bytes} bytes (${count} x ${dtype}), got ${view.byteLength}`);
   const out = new Float32Array(count);
-  for (let i = 0; i < count; i++) out[i] = view.getFloat32(4 * i, true);
+  if (dtype === 'float16') for (let i = 0; i < count; i++) out[i] = halfToFloat(view.getUint16(2 * i, true));
+  else for (let i = 0; i < count; i++) out[i] = view.getFloat32(4 * i, true);
   return out;
 }
 
@@ -63,8 +77,15 @@ interface Dense {
 
 const softplus = (x: number) => (x > 20 ? x : Math.log1p(Math.exp(x)));
 
-export function loadModel(spec: ModelSpec) {
-  const w = decode(spec.weights.data, spec.weights.count);
+export function loadModel(spec: ModelSpec, weights: ArrayBuffer | ArrayBufferView) {
+  const w = decode(weights, spec.weights.dtype, spec.weights.count, spec.weights.bytes);
+  // normalisation constants are float32 values written as short decimals: round them back exactly
+  const norms: Norm[] = spec.normalisation.map((n) => ({
+    x_mean: n.x_mean.map(Math.fround),
+    x_std: n.x_std.map(Math.fround),
+    y_mean: n.y_mean.map(Math.fround),
+    y_std: n.y_std.map(Math.fround),
+  }));
   let o = 0;
   const members: Dense[][] = [];
   for (let m = 0; m < spec.n_members; m++) {
@@ -111,7 +132,7 @@ export function loadModel(spec: ModelSpec) {
   }
 
   function predictFeatures(x: Float64Array): Prediction {
-    const ms = members.map((layers, k) => member(layers, spec.normalisation[k], x));
+    const ms = members.map((layers, k) => member(layers, norms[k], x));
     const mean = ms.reduce((s, m) => s + m.mean, 0) / ms.length;
     const spread = ms.reduce((s, m) => s + m.variance + (m.mean - mean) ** 2, 0) / ms.length;
     const variance = spread * spec.var_scale;

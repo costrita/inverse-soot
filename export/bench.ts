@@ -4,14 +4,23 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { loadForward, seededRandn, type ForwardParams } from './soot-forward.ts';
 import { loadModel, type ModelSpec } from './soot-model.ts';
 
 const here = new URL('.', import.meta.url);
 const params: ForwardParams = JSON.parse(readFileSync(new URL('soot-params.json', here), 'utf8'));
 const spec: ModelSpec = JSON.parse(readFileSync(new URL('models/mono.json', here), 'utf8'));
+const bin = readFileSync(new URL(`models/${spec.weights.file}`, here));
 const sim = loadForward(params);
-const model = loadModel(spec);
+const model = loadModel(spec, bin);
+
+const sizes = (b: Buffer) => ({
+  raw: b.length,
+  gzip: gzipSync(b, { level: 9 }).length,
+  brotli: brotliCompressSync(b, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+});
+const manifest = readFileSync(new URL('models/mono.json', here));
 
 function time(f: () => void, n: number) {
   for (let i = 0; i < Math.min(n, 20); i++) f(); // warm-up
@@ -34,8 +43,10 @@ const costs = {
   forward_rk4_steps: sim.timeGrid.length - 1,
   nn_ms_per_call: nnMs,
   nn_params: spec.n_params,
-  model_json_kb: Math.round(readFileSync(new URL('models/mono.json', here)).length / 1024),
-  params_json_kb: Math.round(readFileSync(new URL('soot-params.json', here)).length / 1024),
+  weights_dtype: spec.weights.dtype,
+  bytes_model_manifest: sizes(manifest),
+  bytes_model_weights: sizes(bin),
+  bytes_forward_params: sizes(readFileSync(new URL('soot-params.json', here))),
 };
 writeFileSync(new URL('costs.json', here), JSON.stringify(costs, null, 1) + '\n');
 console.log(costs);

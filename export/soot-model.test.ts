@@ -1,6 +1,6 @@
 /**
- * Proves the plain TypeScript inference reproduces PyTorch, and that forward model + network work
- * end to end in TypeScript.
+ * Proves the plain TypeScript inference reproduces PyTorch, that the exported weight precision
+ * leaves the reported metrics unchanged, and that forward model + network work end to end.
  * Run: node --test export/soot-model.test.ts   (Node >= 23.6 runs TypeScript directly)
  */
 import assert from 'node:assert/strict';
@@ -11,14 +11,14 @@ import { loadModel, type ModelSpec } from './soot-model.ts';
 
 const here = new URL('.', import.meta.url);
 const spec: ModelSpec = JSON.parse(readFileSync(new URL('models/mono.json', here), 'utf8'));
+const bin = readFileSync(new URL(`models/${spec.weights.file}`, here));
+const precision = JSON.parse(readFileSync(new URL('models/precision.json', here), 'utf8'));
 const params: ForwardParams = JSON.parse(readFileSync(new URL('soot-params.json', here), 'utf8'));
 const v = JSON.parse(readFileSync(new URL('test_vectors.json', here), 'utf8')).model;
-const model = loadModel(spec);
+const model = loadModel(spec, bin);
 
-// float64 PyTorch with the same float32 weights: only summation order differs.
-const TOL64 = 1e-9;
-// float32 PyTorch, as trained.
-const TOL32 = 1e-4;
+// PyTorch in float64 with exactly the exported weights: only summation order differs.
+const TOL_EXPORTED = 1e-9;
 
 test('features match Python', () => {
   let e = 0;
@@ -29,21 +29,40 @@ test('features match Python', () => {
   assert.ok(e < 1e-12, `max diff ${e}`);
 });
 
-test('ensemble mean and variance match PyTorch', () => {
-  let em64 = 0, ev64 = 0, em32 = 0, ev32 = 0;
+test('ensemble mean and variance match PyTorch with the exported weights', () => {
+  let em = 0, ev = 0;
   v.counts.forEach((c: [number[], number[]], i: number) => {
     const r = model.predict(c, v.Tg[i], v.p[i]);
-    em64 = Math.max(em64, Math.abs(r.mean - v.mean_float64[i]));
-    ev64 = Math.max(ev64, Math.abs(r.variance - v.var_float64[i]) / v.var_float64[i]);
-    em32 = Math.max(em32, Math.abs(r.mean - v.mean_float32[i]));
-    ev32 = Math.max(ev32, Math.abs(r.variance - v.var_float32[i]) / v.var_float32[i]);
+    em = Math.max(em, Math.abs(r.mean - v.mean_exported[i]));
+    ev = Math.max(ev, Math.abs(r.variance - v.var_exported[i]) / v.var_exported[i]);
   });
-  assert.ok(em64 < TOL64 && ev64 < TOL64, `float64 diffs ${em64}, ${ev64}`);
-  assert.ok(em32 < TOL32 && ev32 < 1e-3, `float32 diffs ${em32}, ${ev32}`);
+  assert.ok(em < TOL_EXPORTED && ev < TOL_EXPORTED, `diffs ${em}, ${ev}`);
 });
 
-test('parameter count is browser sized', () => {
+test('the exported weight precision leaves every reported metric unchanged', () => {
+  // precision.json re-runs the evaluation's network metrics (2000 test signals x 5 noise levels)
+  // with the weights rounded to float16 and to float32, and compares them with results/metrics.json
+  // at the precision the report prints. float16 is used only if nothing changes.
+  const dtype = spec.weights.dtype;
+  assert.equal(dtype, precision.chosen_dtype);
+  assert.equal(precision.metrics_unchanged[dtype], true);
+  // On the test vectors, the TypeScript output stays within the measured worst case against the
+  // trained float32 model (float32 export: ~1.4e-6 in ln d, i.e. 0.00014 % in d).
+  const bound = precision.max_abs_diff_mean_ln_d[dtype];
+  assert.ok(bound < (dtype === 'float32' ? 1e-5 : 1e-3), `worst-case shift ${bound}`);
+  let em = 0, ev = 0;
+  v.counts.forEach((c: [number[], number[]], i: number) => {
+    const r = model.predict(c, v.Tg[i], v.p[i]);
+    em = Math.max(em, Math.abs(r.mean - v.mean_trained[i]));
+    ev = Math.max(ev, Math.abs(r.variance - v.var_trained[i]) / v.var_trained[i]);
+  });
+  assert.ok(em <= bound + 1e-9, `mean shift ${em} > ${bound}`);
+  assert.ok(ev <= precision.max_rel_diff_var[dtype] + 1e-9, `variance shift ${ev}`);
+});
+
+test('weights file is intact and browser sized', () => {
   assert.equal(spec.weights.count, spec.n_params);
+  assert.equal(bin.length, spec.weights.bytes);
   assert.ok(spec.n_params < 200000);
 });
 

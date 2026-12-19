@@ -9,17 +9,19 @@ few nanoseconds and then cools back to the flame temperature. Small particles co
 ones slowly, because the heat they store grows like d³ while the heat they lose to the gas grows
 like d². So the decay of the glow encodes the size.
 
-![candle flame](https://upload.wikimedia.org/wikipedia/commons/f/ff/Candle_flame_closeup.jpg)
-Image credits: domdomegg, *Candle flame closeup.jpg*, Wikimedia Commons,
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The yellow light of a candle is soot
-incandescing at flame temperature; LII adds a laser pulse and reads the size from the cooling.
+![candle flame](docs/img/candle-flame.jpg)
+Image credits: domdomegg,
+[*Candle flame closeup.jpg*](https://commons.wikimedia.org/wiki/File:Candle_flame_closeup.jpg),
+Wikimedia Commons, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized to 960 px
+wide. The yellow light of a candle is soot incandescing at flame temperature; LII adds a laser
+pulse and reads the size from the cooling.
 
 Reading the size back from the signal is an **inverse problem**. This project builds the forward
 physics (a standard nanosecond LII model), generates synthetic signals with realistic detector
 noise, and compares two ways of inverting them: the classical least-squares fit of the model, and
 a small neural network that predicts the size *with an uncertainty*, fast enough to run in a web
-page. It was inspired by the author's 2019 internship report *Spectrometry of the signal emitted by
-soot particles exposed to an ultra-short laser pulse* (see [how they relate](#relation-to-the-2019-report)).
+page. It was inspired by the report *Spectrometry of the signal emitted by soot particles exposed to
+an ultra-short laser pulse* (see [how they relate](#relation-to-the-earlier-report)).
 
 The science behind it: [Laser-induced incandescence](https://en.wikipedia.org/wiki/Laser-induced_incandescence),
 [Soot](https://en.wikipedia.org/wiki/Soot),
@@ -74,9 +76,9 @@ The report: [`docs/report.pdf`](docs/report.pdf) (source [`docs/report.typ`](doc
   runs of the forward model per signal. Its uncertainty is the usual linearised (JᵀJ)⁻¹.
 * **The hybrid** starts the same fit from the network's answer: 18 forward runs instead of 95.
 
-### Relation to the 2019 report
+### Relation to the earlier report
 
-The 2019 report was a feasibility study for a different diagnostic. It looked for second- and
+That report was a feasibility study for a different diagnostic. It looked for second- and
 third-harmonic generation (non-linear optics) from soot, using a femtosecond Ti:sapphire laser at
 800 nm, with soot collected on a sample and then soot in a flame. It covered the theory of non-linear
 optics and the optical set-ups. No harmonic signal from soot was detected in that time. This project
@@ -180,12 +182,14 @@ tests/          pytest: energy balance, limits, convergence, noise, features, fi
 checkpoints/    trained ensembles (*.pt) and training logs (*.json)
 results/        metrics.json (headline numbers) and predictions.npz (data behind the figures)
 graphs/         figures, PNG and PDF
-export/         browser network and forward model (JSON + plain TypeScript), Node tests, costs
-docs/           report.typ -> report.pdf, report.md, refs.bib
+export/         browser network (JSON manifest + float32 .bin, 454 KB brotli) and forward model, plain TypeScript, Node tests, costs
+docs/           report.typ -> report.pdf, report.md, refs.bib, img/ (header image, CC BY 4.0)
 data/           generated datasets (git-ignored)
 ```
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The header image is © domdomegg, CC BY 4.0, and is linked, not
-included.
+MIT, see [LICENSE](LICENSE), except the header image
+[`docs/img/candle-flame.jpg`](docs/img/candle-flame.jpg): © domdomegg,
+[*Candle flame closeup.jpg*](https://commons.wikimedia.org/wiki/File:Candle_flame_closeup.jpg),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized.

@@ -39,7 +39,7 @@ Daun et al. 2007). Fitting needs many evaluations of a stiff ODE per signal. A n
 simulated signals amortises that cost. The questions here are how accurate it is compared with the
 fit, whether its uncertainty can be trusted, how much faster it is, and where both break down.
 
-**Relation to earlier work.** The project was inspired by the author's 2019 internship report,
+**Relation to earlier work.** The project was inspired by the report
 *Spectrometry of the signal emitted by soot particles exposed to an ultra-short laser pulse*. That
 report was a feasibility study of a different diagnostic. It searched for second- and third-harmonic
 generation (non-linear optics) from soot with an 800 nm femtosecond Ti:sapphire laser, on collected
@@ -219,11 +219,17 @@ reduced χ² of 1.53: the known bias of monodisperse TiRe-LII (Daun et al. 2007)
 
 # 5. Browser export
 
-The size network is one 682 KB JSON file with ~150 lines of plain TypeScript. The forward model is
-ported line by line and reads a 3 KB constants file. Node tests check the network against PyTorch
-(float64 10⁻⁹, float32 10⁻⁴ in the mean) and the forward model against Python (10⁻⁷ K in temperature, 10⁻⁹ of
-the peak in the gates) on eight cases. An end-to-end test simulates, adds noise and estimates in
-TypeScript.
+The size network is a 16 KB JSON manifest plus a 491 KB binary file of little-endian float32
+weights, read by ~150 lines of plain TypeScript. Together they take 507 KB raw, 459 KB with gzip
+and 454 KB with brotli; the previous base64-in-JSON format took 682 / 496 / 488 KB. float16 weights
+were tested on the full evaluation (2000 signals × 5 noise levels). They moved the mean ln d by up to
+1.5·10⁻³ and changed several reported metrics in their last digit (e.g. the 68 % coverage at SNR 30:
+62.5 % → 62.8 %), so float32 was kept. It reproduces the trained model to 1.4·10⁻⁶ in ln d and leaves
+every metric unchanged (`export/models/precision.json`). The forward model is ported line by line and
+reads a 3 KB constants file. Node tests check the network against PyTorch with the exported weights
+(10⁻⁹), that the export precision leaves the metrics unchanged, and the forward model against Python
+(10⁻⁷ K in temperature, 10⁻⁹ of the peak in the gates) on eight cases. An end-to-end test simulates,
+adds noise and estimates in TypeScript.
 
 # 6. Limitations
 
@@ -231,7 +237,7 @@ TypeScript.
   aggregate effects, annealing, laser profile, detector bandwidth).
 * E(m) is grey and the fluence uniform. Shot noise is approximated as Gaussian, with no jitter or drift.
 * The network is conservative at very high SNR and gives no out-of-range warning.
-* The femtosecond regime of the 2019 report is not modelled.
+* The femtosecond regime of the earlier report is not modelled.
 
 # 7. Conclusion
 

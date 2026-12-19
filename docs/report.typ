@@ -5,6 +5,8 @@
 #let costs = json("/export/costs.json")
 #let ckpt = json("/checkpoints/mono.json")
 #let ckpt-poly = json("/checkpoints/poly.json")
+#let prec = json("/export/models/precision.json")
+#let kb(b) = str(calc.round(b / 1024)) + " KB"
 #let snrs = ("3", "10", "30", "100", "300")
 // fixed number of decimals, e.g. r(0.2, d: 2) = "0.20"
 #let r(x, d: 2) = {
@@ -97,7 +99,7 @@ amortises that cost: once trained, one forward pass gives the estimate. The ques
 accurate such a network is compared with the fit it replaces, whether its stated uncertainty can be
 trusted, how much faster it is, and where both break down.
 
-*Relation to earlier work.* This project was inspired by the author's 2019 internship report,
+*Relation to earlier work.* This project was inspired by the report
 _Spectrometry of the signal emitted by soot particles exposed to an ultra-short laser pulse_. That
 report was a feasibility study of a different diagnostic. It searched for second- and third-harmonic
 generation (non-linear optics) from soot with an 800 nm femtosecond Ti:sapphire laser, on collected
@@ -413,15 +415,31 @@ of monodisperse TiRe-LII analysis #cite(<daun2007>).
 
 = Browser export
 
-The size network is exported as one JSON file (#costs.model_json_kb KB: architecture, normalisation,
-variance scale and float32 weights in base64) with a plain-TypeScript inference of about 150 lines.
+The size network is exported as a small JSON manifest (architecture, normalisation, variance scale,
+feature recipe; #kb(costs.bytes_model_manifest.raw)) and a binary file of little-endian
+#costs.weights_dtype weights (#kb(costs.bytes_model_weights.raw)), read by a plain-TypeScript inference
+of about 150 lines. Together they take #kb(costs.bytes_model_manifest.raw + costs.bytes_model_weights.raw)
+raw, #kb(costs.bytes_model_manifest.gzip + costs.bytes_model_weights.gzip) with gzip and
+#kb(costs.bytes_model_manifest.brotli + costs.bytes_model_weights.brotli) with brotli. The previous
+format, base64 float32 inside JSON, took 682 KB, 496 KB and 488 KB. Trained float32 weights barely
+compress, so most of the gain is removing the base64 overhead.
+
+Half precision would halve the weights file. It was tested by re-running the network part of the
+evaluation (2000 signals at each of the five noise levels) with float16 weights. The mean ln d moved
+by up to #r(prec.max_abs_diff_mean_ln_d.float16 * 1000) · 10⁻³, comparable to the error at SNR 300,
+and several reported metrics changed in their last printed digit (e.g. the 68 % coverage at SNR 30:
+#pct(prec.by_snr.at("30").float16.coverage_68.reported, d: 1) → #pct(prec.by_snr.at("30").float16.coverage_68.recomputed, d: 1)).
+float32 was therefore kept: it reproduces the trained model to #r(prec.max_abs_diff_mean_ln_d.float32 * 1e6, d: 1) · 10⁻⁶
+in ln d and leaves every metric unchanged.
+
 The forward model is ported line by line to TypeScript and reads its constants from a 3 KB JSON file
-written by Python. Node tests check that the network reproduces PyTorch in float64 to 10⁻⁹, and in
-float32 to 10⁻⁴ in the mean. They check that the forward model reproduces the Python temperatures to
-10⁻⁷ K and the gates to 10⁻⁹ of their peak, for eight cases including strong sublimation and a
-vanishing 5 nm particle. An end-to-end test simulates, adds noise and estimates in TypeScript. A
-live demo can therefore move a size slider, run the physics (1.4 ms) and the network (0.14 ms) on
-every frame, and show the estimate with its 95 % interval.
+written by Python. Node tests check that the network reproduces PyTorch run with the exported weights
+to 10⁻⁹, that the export precision leaves the metrics unchanged, and that the forward model
+reproduces the Python temperatures to 10⁻⁷ K and the gates to 10⁻⁹ of their peak. The forward-model
+tests cover eight cases, including strong sublimation and a vanishing 5 nm particle. An end-to-end
+test simulates, adds noise and estimates in TypeScript. A live demo can therefore move a size
+slider, run the physics (#r(costs.forward_ms_per_call, d: 1) ms) and the network
+(#r(costs.nn_ms_per_call) ms) on every frame, and show the estimate with its 95 % interval.
 
 = Limitations
 
@@ -433,7 +451,7 @@ every frame, and show the estimate with its 95 % interval.
 - The detector model uses a Gaussian approximation to shot noise and no trigger jitter or baseline drift.
 - The network's uncertainty is conservative at very high SNR, and it gives no warning outside the
   training ranges.
-- The femtosecond regime of the 2019 report is not modelled.
+- The femtosecond regime of the earlier report is not modelled.
 
 = Conclusion
 
