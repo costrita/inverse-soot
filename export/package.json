@@ -1,0 +1,11 @@
+{
+  "name": "inverse-soot-export",
+  "private": true,
+  "type": "module",
+  "description": "Plain TypeScript LII forward model and size-network inference (no dependencies).",
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "test": "node --test soot-model.test.ts soot-forward.test.ts",
+    "bench": "node bench.ts"
+  }
+}

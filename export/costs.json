@@ -1,0 +1,10 @@
+{
+ "node": "v26.15.1",
+ "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+ "forward_ms_per_call": 1.4061708849999999,
+ "forward_rk4_steps": 4340,
+ "nn_ms_per_call": 0.1444466048,
+ "nn_params": 125770,
+ "model_json_kb": 682,
+ "params_json_kb": 3
+}
