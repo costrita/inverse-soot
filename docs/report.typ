@@ -16,37 +16,48 @@
 }
 #let pct(x, d: 2) = r(100 * x, d: d) + " %"
 
-#set document(title: "Inverse soot: sizing soot primary particles from laser-induced incandescence with a neural network and a least-squares baseline", author: "Alex Costrita")
-#set page(paper: "a4", margin: (x: 2.3cm, top: 2.4cm, bottom: 2.4cm), numbering: "1",
-  header: context { if counter(page).get().first() > 1 [#set text(8.5pt, fill: luma(110)); Inverse soot #h(1fr) Alex Costrita] })
-#set text(font: "Libertinus Serif", size: 10.5pt, lang: "en")
-#set par(justify: true, leading: 0.62em, spacing: 0.95em)
+#set document(title: "Inverse soot", author: "Alex Costrita", date: none)
+#set page(
+  paper: "a4",
+  margin: (x: 2.3cm, top: 2.5cm, bottom: 2.4cm),
+  numbering: "1",
+  header: context {
+    if counter(page).get().first() > 1 {
+      set text(size: 8.5pt, fill: luma(90))
+      [_Inverse soot_ #h(1fr) A. Costrita]
+    }
+  },
+)
+#set text(font: "New Computer Modern", size: 10.5pt, lang: "en")
+#set par(justify: true, leading: 0.62em, spacing: 1.1em)
 #set heading(numbering: "1.1")
-#show heading.where(level: 1): it => block(above: 1.5em, below: 0.8em, text(13pt, weight: "bold", it))
-#show heading.where(level: 2): it => block(above: 1.2em, below: 0.6em, text(11pt, weight: "bold", it))
+#show heading.where(level: 1): it => block(above: 1.6em, below: 0.9em, text(size: 12.5pt, it))
+#show heading.where(level: 2): it => block(above: 1.3em, below: 0.7em, text(size: 11pt, it))
 #set math.equation(numbering: "(1)")
-#show figure.caption: set text(9pt)
+#show figure.caption: set text(size: 9pt)
 #set figure(gap: 0.8em)
-#show figure: set block(above: 1.2em, below: 1.2em)
-#set table(stroke: none, inset: (x: 5pt, y: 3.5pt))
+#show figure: set block(above: 1.4em, below: 1.4em)
+#set table(stroke: none, inset: (x: 6pt, y: 3.5pt))
 #show table: set par(justify: false)
-#show table: set text(9.5pt)
+#show table: set text(size: 9.5pt)
+#show figure.caption: it => align(left, it)
 #show table.cell.where(y: 0): set text(weight: "bold")
-#show link: set text(fill: rgb("#1f3f73"))
 
+// ---------------------------------------------------------------- title
 #align(center)[
-  #text(17pt, weight: "bold")[Inverse soot]
+  #v(1.2em)
+  #text(size: 19pt, weight: "bold")[Inverse soot]
   #v(0.2em)
-  #text(12pt)[Sizing soot primary particles from laser-induced incandescence\ with a neural network and a least-squares baseline]
-  #v(0.8em)
-  #text(11pt)[Alex Costrita]
+  #text(size: 12.5pt)[Sizing soot primary particles from laser-induced incandescence\ with a neural network and a least-squares baseline]
+  #v(1em)
+  #text(size: 11.5pt)[Alex Costrita]
   #v(0.1em)
-  #text(9.5pt, fill: luma(90))[December 2026 · code and data: `inverse-soot` repository (MIT)]
+  #text(size: 9.5pt, fill: luma(70))[December 2026 · code and data: `inverse-soot`]
+  #v(1.4em)
 ]
-#v(0.6em)
 
-#block(inset: (x: 1.2cm))[
-  #set text(9.5pt)
+#pad(x: 1.6cm)[
+  #set text(size: 9.5pt)
   #set par(justify: true)
   *Abstract.* Time-resolved laser-induced incandescence (LII) infers the primary-particle size of
   soot from how fast laser-heated particles cool. This report builds a standard nanosecond LII
@@ -96,7 +107,7 @@ question, the incandescence a laser-heated soot particle emits. It uses no resul
 
 *Why a nanosecond model.* The standard LII energy balance assumes that the absorbed energy is
 thermalised at once over the particle (a single temperature) and that absorption is linear in the
-fluence. With a ~100 fs pulse, the light first heats the electrons, which transfer their energy to
+fluence. With a pulse of about 100 fs, the light first heats the electrons, which transfer their energy to
 the lattice over picoseconds. At femtosecond intensities, multiphoton absorption and ionisation are
 also likely. Neither is described by the model compared by #cite(<michelsen2007>, form: "prose"). After a few
 picoseconds the particle cools by the same mechanisms, but the heating stage would need a
@@ -144,9 +155,9 @@ than conduction #cite(<michelsen2007>).
   table(
     columns: (24%, 38%, 38%),
     align: (left, left, left),
-    table.hline(),
+    table.hline(stroke: 0.6pt),
     [Quantity], [Value], [Source / choice],
-    table.hline(stroke: 0.5pt),
+    table.hline(stroke: 0.3pt),
     [Soot density $rho_s$], [1860 kg/m³], [constant (Liu, Kock, Dreier models, Michelsen 2007 Table 1)],
     [Specific heat $c_s (T)$], [$1.878 + 1.082 dot 10^(-4) T - 1.5149 dot 10^5 \/ T^2$ J/(g K)], [Michelsen 2007, Table 1, footnote b],
     [Absorption function $E(m)$], [0.38, all wavelengths], [Liu model (Michelsen 2007, Table 2)],
@@ -157,7 +168,7 @@ than conduction #cite(<michelsen2007>).
     [Vapour pressure], [$p_"ref"$ = 61.5 Pa at 3000 K, $Delta H_v$ = 7.9078·10⁵ J/mol], [Michelsen 2007, Table 3, from #cite(<leider1973>, form: "prose"); gives 1 atm at 3915 K],
     [Sublimed species], [C#sub[3], $W_v$ = 36 g/mol, $alpha_M$ = 0.77], [Liu model value of $alpha_M$],
     [Detection], [450 and 650 nm, 64 gates each, −10 ns to 2 µs], [12 linear 2.5 ns gates, 52 log-spaced],
-    table.hline(),
+    table.hline(stroke: 0.6pt),
   ),
   caption: [Model parameters (SI units). Where the ten models of #cite(<michelsen2007>, form: "prose") differ, one documented choice is made.],
 ) <tab:params>
@@ -259,15 +270,15 @@ temperature wherever both channels carry signal.
   table(
     columns: 7,
     align: (center, right, right, right, right, right, right),
-    table.hline(),
+    table.hline(stroke: 0.6pt),
     table.header([Peak SNR], [NN median], [NN 90th pct.], [LSQ median], [LSQ 90th pct.], [Hybrid median], [NN bias]),
-    table.hline(stroke: 0.5pt),
+    table.hline(stroke: 0.3pt),
     ..snrs.map(k => {
       let b = m.by_snr.at(k)
       (k, pct(b.nn.median_abs_rel_err), pct(b.nn.p90_abs_rel_err), pct(b.lsq.median_abs_rel_err),
        pct(b.lsq.p90_abs_rel_err), pct(b.hybrid.median_abs_rel_err), pct(b.nn.bias_ln))
     }).flatten(),
-    table.hline(),
+    table.hline(stroke: 0.6pt),
   ),
   caption: [Absolute relative error in $d$ on #m.n_test test signals per noise level. Bias is the mean of $ln hat(d) - ln d$.],
 ) <tab:acc>
@@ -293,16 +304,16 @@ every SNR.
   table(
     columns: 7,
     align: (center, right, right, right, right, right, right),
-    table.hline(),
+    table.hline(stroke: 0.6pt),
     table.header([Peak SNR], [NN 68 %], [NN 95 %], [NN raw 68 %], [LSQ 68 %], [LSQ 95 %], [median σ NN / LSQ]),
-    table.hline(stroke: 0.5pt),
+    table.hline(stroke: 0.3pt),
     ..snrs.map(k => {
       let b = m.by_snr.at(k)
       (k, pct(b.nn.coverage_68, d: 1), pct(b.nn.coverage_95, d: 1), pct(b.nn_uncalibrated.coverage_68, d: 1),
        pct(b.lsq.coverage_68, d: 1), pct(b.lsq.coverage_95, d: 1),
        pct(b.nn.median_sigma_ln) + " / " + pct(b.lsq.median_sigma_ln))
     }).flatten(),
-    table.hline(),
+    table.hline(stroke: 0.6pt),
   ),
   caption: [Fraction of true diameters inside the central 68 % and 95 % intervals. "Raw" is the ensemble before the validation-fitted variance scale.],
 ) <tab:cal>
@@ -349,15 +360,15 @@ map, which says the difficulty is in the physics, not in the estimator.
   table(
     columns: 5,
     align: (left, right, right, right, right),
-    table.hline(),
+    table.hline(stroke: 0.6pt),
     table.header([Case (SNR 100, 500 signals)], [NN bias in ln d], [LSQ bias in ln d], [NN 68 % cov.], [LSQ 68 % cov.]),
-    table.hline(stroke: 0.5pt),
+    table.hline(stroke: 0.3pt),
     ..(("baseline", "Correct model"), ("Tg_plus_100K", [$T_g$ given 100 K too high]),
        ("alpha_T_true_0.30", [true $alpha_T$ = 0.30, assumed 0.37])).map(((k, lab)) => {
       let b = m.robustness_snr100.at(k)
       (lab, r(b.nn.bias_ln, d: 3), r(b.lsq.bias_ln, d: 3), pct(b.nn.coverage_68, d: 0), pct(b.lsq.coverage_68, d: 0))
     }).flatten(),
-    table.hline(),
+    table.hline(stroke: 0.6pt),
   ),
   caption: [Effect of wrong model inputs. The least-squares reduced χ² rises only to #r(m.robustness_snr100.at("alpha_T_true_0.30").lsq_median_chi2_red) for the accommodation-coefficient case.],
 ) <tab:robust>
@@ -379,14 +390,14 @@ measurements these parameter uncertainties, which Bayesian treatments
   table(
     columns: 5,
     align: (center, right, right, right, right),
-    table.hline(),
+    table.hline(stroke: 0.6pt),
     table.header([Peak SNR], [CMD median error], [CMD 68 % cov.], [$sigma_g$ RMSE], [$sigma_g$ 68 % cov.]),
-    table.hline(stroke: 0.5pt),
+    table.hline(stroke: 0.3pt),
     ..snrs.map(k => {
       let b = m.poly.by_snr.at(k)
       (k, pct(b.cmd.median_abs_rel_err, d: 1), pct(b.cmd.coverage_68, d: 0), r(b.sigma_g_rmse, d: 3), pct(b.sigma_g_coverage_68, d: 0))
     }).flatten(),
-    table.hline(),
+    table.hline(stroke: 0.6pt),
   ),
   caption: [Network trained on lognormal ensembles. The standard deviation of $sigma_g$ over the prior is #r(m.poly.by_snr.at("3").sigma_g_prior_rmse, d: 3).],
 ) <tab:poly>
@@ -436,5 +447,5 @@ plausible errors in the gas temperature or the accommodation coefficient bias bo
 more than the noise. The network is useful for speed and for a quick error bar, while the fit,
 started from the network's answer, remains the reference when every last digit counts.
 
-#set text(9.5pt)
-#bibliography("refs.bib", title: "References", style: "apa")
+#v(0.8em)
+#bibliography("refs.bib", title: "References", style: "american-physics-society")
