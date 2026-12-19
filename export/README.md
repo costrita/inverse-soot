@@ -49,7 +49,7 @@ peak SNR 3–300. Outside these ranges it extrapolates without warning.
 
 Trained float32 weights barely compress; the gain comes from dropping base64. float16 would halve the
 weights file, but on the full evaluation (2000 test signals × 5 noise levels) it moves the mean ln d
-by up to 1.5·10⁻³ and changes several reported metrics in their last digit (`models/precision.json`).
+by up to 7.3·10⁻⁴ and changes several reported metrics in their last digit (`models/precision.json`).
 So the export keeps float32, which leaves every metric unchanged. `python -m soot.export` makes
 this decision automatically, and the loader understands both.
 
@@ -57,8 +57,8 @@ this decision automatically, and the loader understands both.
 
 | Call | Time |
 |---|---|
-| `simulate` (4340 RK4 steps, both channels, gates) | ≈ 1.4 ms |
-| `predict` (5 members, about 125 000 multiply-adds) | ≈ 0.14 ms |
+| `simulate` (4340 RK4 steps, both channels, gates) | ≈ 1.8 ms |
+| `predict` (5 members, about 125 000 multiply-adds) | ≈ 0.17 ms |
 
 Both fit comfortably in a 60 fps frame, so a slider can re-run the physics and the network live.
 
@@ -70,5 +70,5 @@ node export/bench.ts                                                # rewrites c
 ```
 
 The network matches PyTorch run with the exported weights to 1e-9, and the trained float32 model
-within the worst case measured over the whole test set (1.4e-6 in ln d). The forward model matches
+within the worst case measured over the whole test set (1.1e-6 in ln d). The forward model matches
 Python to 1e-7 K in temperature and 1e-9 of the peak in the gates.

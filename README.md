@@ -102,9 +102,9 @@ et al. 2007) and used in practice with Nd:YAG lasers, so it is the honest choice
 | ![signals](graphs/signals_vs_d.png) | ![temperatures](graphs/temperature_decays.png) |
 | **The signal against size.** Same laser, same flame: a 5 nm particle has stopped glowing after 0.5 µs, an 80 nm one still glows at 2 µs. Right: the 64 detector gates at peak SNR 30. | **Temperatures.** Small particles cool first. Above about 0.15 J/cm² sublimation caps the peak near 4000–4500 K and removes up to 15 % of the diameter during the pulse. The two-colour pyrometric temperature (circles) follows the model. |
 | ![predicted vs true](graphs/pred_vs_true.png) | ![error vs noise](graphs/error_vs_noise.png) |
-| **Predicted against true diameter** on 2000 unseen signals. At SNR 30, 90 % of the estimates of both methods are within ±2.1 %; the stated ±2σ band narrows for larger particles. | **Error against noise.** The network matches least squares down to SNR 30 and is 1.2–1.5 times worse at SNR 100–300. The hybrid matches least squares everywhere. |
+| **Predicted against true diameter** on 2000 unseen signals. At SNR 30, 90 % of the estimates of both methods are within ±2.3 %; the stated ±2σ band narrows for larger particles. | **Error against noise.** The network is within 10 % of least squares down to SNR 10 and 1.25–1.7 times worse at SNR 100–300. The hybrid matches least squares everywhere. |
 | ![calibration](graphs/calibration.png) | ![speed](graphs/speed_accuracy.png) |
-| **Calibration.** Fraction of true sizes inside the predicted interval. Least squares is close to the diagonal. The network is close at moderate SNR and too cautious at SNR 300. | **Speed.** The network gives an estimate in 0.14 ms in TypeScript; least squares needs 95 model runs, about 0.13 s even in compiled-speed TypeScript. |
+| **Calibration.** Fraction of true sizes inside the predicted interval. Least squares is close to the diagonal. The network is close up to SNR 30 and too cautious at SNR 100–300. | **Speed.** The network gives an estimate in about 0.17 ms in TypeScript; least squares needs 95 model runs, about 0.17 s even in TypeScript. |
 | ![failure map](graphs/failure_map.png) | ![polydisperse](graphs/polydisperse.png) |
 | **Where it gets hard.** Error by size and fluence: high fluence (sublimation) and small particles are 2–3 times harder, for both methods. | **Size distributions.** A second network recovers the median and width of a lognormal distribution. A monodisperse fit returns roughly d₄₃, 24 % above the median. |
 
@@ -116,28 +116,28 @@ Measured on 2000 unseen synthetic signals per noise level (all numbers in
 
 | Peak SNR | Network: median error | Least squares: median error | Network: 68 % interval covers | Least squares: 68 % interval covers |
 |---|---|---|---|---|
-| 3 | 7.6 % | 8.4 % | 71 % | 64 % |
-| 10 | 2.2 % | 2.0 % | 65 % | 68 % |
-| 30 | 0.73 % | 0.71 % | 63 % | 67 % |
-| 100 | 0.23 % | 0.20 % | 80 % | 69 % |
-| 300 | 0.10 % | 0.07 % | 98 % | 69 % |
+| 3 | 7.8 % | 8.4 % | 75 % | 64 % |
+| 10 | 2.2 % | 2.0 % | 62 % | 68 % |
+| 30 | 0.75 % | 0.71 % | 63 % | 67 % |
+| 100 | 0.25 % | 0.20 % | 87 % | 69 % |
+| 300 | 0.12 % | 0.07 % | 99 % | 69 % |
 
 | Cost per estimate (one desktop CPU) | Network | Least squares | Hybrid |
 |---|---|---|---|
 | Forward-model runs | 0 | 95 | 18 |
-| Python, one signal | 0.19 ms | 13.5 s | – |
-| Python, batched (30 processes for the fits) | 2.6 µs | 24 ms | 6.2 ms |
-| TypeScript, one signal | 0.14 ms | ≈ 134 ms (95 × 1.4 ms) | ≈ 25 ms |
+| Python, one signal | 0.14 ms | 11.6 s | – |
+| Python, batched (30 processes for the fits) | 5.6 µs | 25 ms | 6.4 ms |
+| TypeScript, one signal | 0.17 ms | ≈ 173 ms (95 × 1.8 ms) | ≈ 33 ms |
 
 * **The network is as accurate as the classical fit where it matters.** For SNR 3–30 its median
   error is within 10 % of least squares (better at SNR 3, where it benefits from knowing the
-  training range). At very low noise it reaches a floor: 0.10 % against 0.07 % at SNR 300.
+  training range). At very low noise it reaches a floor: 0.12 % against 0.07 % at SNR 300.
 * **Its uncertainties are honest, with one exception.** After one variance scale fitted on
-  validation data, its 68 % intervals cover 63–80 % for SNR 3–100. At SNR 300 the stated σ stops
-  shrinking at about 0.4 %, so the intervals are too wide (98 % coverage). Least squares covers
-  64–69 %.
-* **It is about 1000 times faster** (0.14 ms against ≈ 134 ms per signal in TypeScript; 100 to
-  10 000 times in Python, depending on batching), and needs no forward model at inference time. That is what
+  validation data, its 68 % intervals cover 62–75 % for SNR 3–30. At SNR 100–300 the stated σ
+  stops shrinking at about 0.55 %, so the intervals are too wide (87 % and 99 % coverage). Least
+  squares covers 64–69 %.
+* **It is about 1000 times faster** (0.17 ms against ≈ 173 ms per signal in TypeScript; 170 to
+  4400 times in Python, depending on batching), and needs no forward model at inference time. That is what
   a live demo or an imaging set-up (one estimate per pixel) needs. The hybrid gives the
   least-squares accuracy with 5 times fewer model runs.
 * **Both fail in the same places.** Strong sublimation (high fluence) doubles or triples the error,
@@ -159,8 +159,10 @@ forward model it was trained on.
 ## How to run
 
 Requires [uv](https://docs.astral.sh/uv/) (Python 3.12, pinned dependencies in `uv.lock`) and,
-for the TypeScript tests and benchmark, Node ≥ 23.6. A CUDA GPU is used for training if it has at
-least 1 GB free; otherwise everything runs on the CPU (GPU results can differ in the last digits).
+for the TypeScript tests and benchmark, Node ≥ 23.6. Training runs on the CPU, so `make all`
+reproduces the committed weights bit for bit. `INVERSE_SOOT_DEVICE=cuda make train` uses a GPU if it
+has at least 1 GB free, but CPU and GPU follow different floating-point paths, so the weights and
+the network's metrics then differ from the committed ones.
 
 ```sh
 uv sync              # create the environment (includes the Typst compiler for the PDF)
@@ -169,7 +171,7 @@ make all             # data -> train -> evaluate -> export -> plots -> tests -> 
 
 or step by step: `make data`, `make train`, `make evaluate`, `make export`, `make plots`,
 `make test`, `make report`. Seeds are fixed. On a 32-thread desktop CPU: data 1.5 min, training
-4 min, evaluation 8 min (the least-squares fits dominate), tests 1 min. The datasets (about 100 MB)
+9 min, evaluation 8 min (the least-squares fits dominate), tests 1 min. The datasets (about 100 MB)
 are not committed; the trained weights (`checkpoints/`, 1.2 MB), results, figures, browser export
 and PDF are, so `make evaluate` works straight after `make data`. Timings in `results/metrics.json`
 and `export/costs.json` depend on the machine.

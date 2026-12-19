@@ -47,7 +47,7 @@ test('the exported weight precision leaves every reported metric unchanged', () 
   assert.equal(dtype, precision.chosen_dtype);
   assert.equal(precision.metrics_unchanged[dtype], true);
   // On the test vectors, the TypeScript output stays within the measured worst case against the
-  // trained float32 model (float32 export: ~1.4e-6 in ln d, i.e. 0.00014 % in d).
+  // trained float32 model (float32 export: ~1e-6 in ln d, i.e. 0.0001 % in d).
   const bound = precision.max_abs_diff_mean_ln_d[dtype];
   assert.ok(bound < (dtype === 'float32' ? 1e-5 : 1e-3), `worst-case shift ${bound}`);
   let em = 0, ev = 0;

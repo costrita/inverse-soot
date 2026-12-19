@@ -17,10 +17,10 @@ two-colour signals with photomultiplier noise, and inverts them in two ways. The
 least-squares fit of the model (Levenberg–Marquardt, signal scale profiled out). The second is a deep
 ensemble of five small heteroscedastic networks (125 770 parameters in total). The laser fluence is an
 unknown nuisance; the gas temperature and pressure are known. On 2000 unseen signals per noise level,
-the network's median error in the diameter is 7.6 % at a peak SNR of 3, 0.73 % at 30 and 0.10 % at 300,
+the network's median error in the diameter is 7.8 % at a peak SNR of 3, 0.75 % at 30 and 0.12 % at 300,
 against 8.4 %, 0.71 % and 0.07 % for least squares. After one validation-fitted variance scale, its 68 %
-intervals cover 63–80 % of the true sizes up to SNR 100, but they are too wide at SNR 300. It runs in
-0.14 ms in plain TypeScript, about a thousand times faster than the fit. Both methods fail in the same
+intervals cover 62–75 % of the true sizes up to SNR 30, but they are too wide at higher SNR. It runs in
+0.17 ms in plain TypeScript, about a thousand times faster than the fit. Both methods fail in the same
 regions (strong sublimation, small particles at low SNR), and both are biased by 10–21 % when the gas
 temperature or the thermal accommodation coefficient is wrong. Model error, not the inversion method,
 limits real LII sizing.
@@ -126,8 +126,8 @@ members is an MLP 130 → 128 → 64 → 2 (SiLU) giving the mean and softplus-v
 over ln(d/1 nm) (Nix & Weigend 1994). Training uses the Gaussian NLL with AdamW (one-cycle schedule,
 peak learning rate 2·10⁻³), batch 256, 100 epochs, fresh noise each epoch, keeping the best
 validation epoch. The members form a deep ensemble (Lakshminarayanan et al. 2017), and one variance
-scale s = 0.69 is fitted on validation (Kuleshov et al. 2018). Training took 164 s (sizes) and 77 s
-(distributions) on 16 CPU threads.
+scale s = 0.55 is fitted on validation (Kuleshov et al. 2018). Training took 411 s (sizes) and 116 s
+(distributions) on 16 CPU threads; it always runs on the CPU, so the weights are reproducible bit for bit.
 
 ## 3.3 Least squares and hybrid
 
@@ -150,13 +150,13 @@ temperature follows the model where both channels carry signal
 
 | Peak SNR | NN median | NN 90th pct. | LSQ median | LSQ 90th pct. | Hybrid median |
 |---|---|---|---|---|---|
-| 3 | 7.63 % | 23.3 % | 8.38 % | 26.7 % | 8.35 % |
-| 10 | 2.15 % | 6.32 % | 2.01 % | 6.09 % | 2.01 % |
-| 30 | 0.73 % | 2.13 % | 0.71 % | 1.99 % | 0.71 % |
-| 100 | 0.23 % | 0.66 % | 0.20 % | 0.60 % | 0.20 % |
-| 300 | 0.10 % | 0.28 % | 0.07 % | 0.19 % | 0.07 % |
+| 3 | 7.80 % | 26.4 % | 8.38 % | 26.6 % | 8.38 % |
+| 10 | 2.17 % | 6.55 % | 2.01 % | 6.09 % | 2.01 % |
+| 30 | 0.75 % | 2.24 % | 0.71 % | 1.99 % | 0.71 % |
+| 100 | 0.25 % | 0.69 % | 0.20 % | 0.60 % | 0.20 % |
+| 300 | 0.12 % | 0.35 % | 0.07 % | 0.19 % | 0.07 % |
 
-The network is within 3–7 % of least squares at SNR 10–30. It is better at SNR 3, because it has learned
+The network is within 6–8 % of least squares at SNR 10–30. It is better at SNR 3, because it has learned
 the training range (a prior), while the fit runs into its bounds for the smallest particles. At high
 SNR it reaches a capacity floor. The test data come from the fit's own model, so least squares is
 essentially the efficient estimator here. The hybrid matches it at every SNR.
@@ -165,25 +165,25 @@ essentially the efficient estimator here. The hybrid matches it at every SNR.
 
 | Peak SNR | NN 68 % | NN 95 % | NN raw 68 % | LSQ 68 % | LSQ 95 % |
 |---|---|---|---|---|---|
-| 3 | 71.4 % | 94.3 % | 78.1 % | 63.7 % | 89.9 % |
-| 10 | 65.4 % | 92.9 % | 74.6 % | 67.8 % | 94.3 % |
-| 30 | 62.5 % | 90.7 % | 71.0 % | 66.8 % | 95.1 % |
-| 100 | 79.6 % | 97.5 % | 85.7 % | 69.1 % | 95.5 % |
-| 300 | 97.7 % | 100 % | 98.9 % | 69.3 % | 95.4 % |
+| 3 | 74.9 % | 95.7 % | 84.9 % | 63.7 % | 89.8 % |
+| 10 | 62.3 % | 89.5 % | 76.2 % | 67.8 % | 94.3 % |
+| 30 | 63.0 % | 91.1 % | 77.1 % | 66.8 % | 95.1 % |
+| 100 | 86.8 % | 99.1 % | 94.1 % | 69.0 % | 95.5 % |
+| 300 | 98.7 % | 100.0 % | 99.9 % | 69.2 % | 95.4 % |
 
-Least squares is close to nominal throughout. The network's stated σ stops shrinking at about 0.4 %,
-so at SNR 300 it is too cautious; one global variance scale cannot fix an SNR-dependent miscalibration.
+Least squares is close to nominal throughout. The network's stated σ stops shrinking at about 0.55 %,
+so at SNR 100–300 it is too cautious; one global variance scale cannot fix an SNR-dependent miscalibration.
 
 ## 4.4 Speed
 
 | Per estimate | Network | Least squares (95 runs) | Hybrid (18 runs) |
 |---|---|---|---|
-| Python, one signal | 0.19 ms | 13.5 s | – |
-| Python, batched | 2.6 µs | 24 ms (30 processes) | 6.2 ms |
-| TypeScript, one signal | 0.14 ms | ≈ 134 ms (95 × 1.4 ms, estimated) | ≈ 25 ms |
+| Python, one signal | 0.14 ms | 11.6 s | – |
+| Python, batched | 5.6 µs | 25 ms (30 processes) | 6.4 ms |
+| TypeScript, one signal | 0.17 ms | ≈ 173 ms (95 × 1.8 ms, estimated) | ≈ 33 ms |
 
-One forward run costs 1.4 ms in TypeScript and 0.42 s in NumPy for a single particle, where Python
-overhead dominates (0.95 ms per particle in batches of 1000). At equal implementation the network is
+One forward run costs 1.8 ms in TypeScript and 0.40 s in NumPy for a single particle, where Python
+overhead dominates (0.91 ms per particle in batches of 1000). At equal implementation the network is
 about 1000 times faster.
 
 ## 4.5 Failure regions
@@ -196,9 +196,9 @@ saturates) and for the smallest particles (fewer gates carry the decay). Both me
 
 | Case | NN bias (ln d) | LSQ bias (ln d) | 68 % coverage NN / LSQ |
 |---|---|---|---|
-| correct model | 0.000 | 0.000 | 79 % / 70 % |
-| Tg given 100 K too high | −0.105 | −0.104 | 0 % / 0 % |
-| true αT = 0.30, assumed 0.37 | +0.209 | +0.212 | 0 % / 0 % |
+| correct model | +0.000 | -0.000 | 86 % / 70 % |
+| Tg given 100 K too high | -0.104 | -0.104 | 0 % / 0 % |
+| true αT = 0.30, assumed 0.37 | +0.208 | +0.212 | 0 % / 0 % |
 
 The αT bias equals ln(0.37/0.30): the decay fixes d/αT. The fit's reduced χ² rises only to 1.42.
 These parameter errors dominate the noise-limited errors (Hadwin et al. 2016).
@@ -207,11 +207,11 @@ These parameter errors dominate the noise-limited errors (Hadwin et al. 2016).
 
 | Peak SNR | CMD median error | CMD 68 % cov. | σg RMSE | σg 68 % cov. |
 |---|---|---|---|---|
-| 3 | 19.2 % | 65 % | 0.166 | 56 % |
-| 10 | 12.2 % | 65 % | 0.126 | 64 % |
-| 30 | 5.7 % | 64 % | 0.070 | 66 % |
-| 100 | 2.2 % | 72 % | 0.040 | 71 % |
-| 300 | 1.0 % | 93 % | 0.035 | 80 % |
+| 3 | 18.6 % | 66 % | 0.163 | 58 % |
+| 10 | 12.1 % | 65 % | 0.126 | 65 % |
+| 30 | 5.6 % | 63 % | 0.070 | 67 % |
+| 100 | 2.1 % | 72 % | 0.040 | 70 % |
+| 300 | 0.9 % | 93 % | 0.034 | 81 % |
 
 The prior spread of σg is 0.174. The estimates are biased upwards near σg = 1 (the edge of the prior).
 A monodisperse fit to the same signals returns about d₄₃ (0.7 % above it, 24 % above the CMD), with a
@@ -223,8 +223,8 @@ The size network is a 16 KB JSON manifest plus a 491 KB binary file of little-en
 weights, read by ~150 lines of plain TypeScript. Together they take 507 KB raw, 459 KB with gzip
 and 454 KB with brotli; the previous base64-in-JSON format took 682 / 496 / 488 KB. float16 weights
 were tested on the full evaluation (2000 signals × 5 noise levels). They moved the mean ln d by up to
-1.5·10⁻³ and changed several reported metrics in their last digit (e.g. the 68 % coverage at SNR 30:
-62.5 % → 62.8 %), so float32 was kept. It reproduces the trained model to 1.4·10⁻⁶ in ln d and leaves
+7.3·10⁻⁴ and changed several reported metrics in their last digit (e.g. the 68 % coverage at SNR 10:
+62.3 % → 62.2 %), so float32 was kept. It reproduces the trained model to 1.1·10⁻⁶ in ln d and leaves
 every metric unchanged (`export/models/precision.json`). The forward model is ported line by line and
 reads a 3 KB constants file. Node tests check the network against PyTorch with the exported weights
 (10⁻⁹), that the export precision leaves the metrics unchanged, and the forward model against Python

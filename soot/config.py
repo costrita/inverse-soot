@@ -100,9 +100,16 @@ HIDDEN = (128, 64)
 
 
 def pick_device(min_free_gb: float = 1.0) -> str:
-    """CUDA if available with enough free memory (the GPU may be shared), else CPU."""
+    """The training device. CPU by default: CPU and CUDA runs are each deterministic but follow
+    different floating-point paths, so a fixed device is what makes `make all` reproduce the
+    committed weights bit for bit. Set INVERSE_SOOT_DEVICE=cuda to train on a GPU instead; it is
+    used only if it has enough free memory (the GPU may be shared)."""
+    import os
+
     import torch
 
+    if os.environ.get("INVERSE_SOOT_DEVICE", "cpu").lower() != "cuda":
+        return "cpu"
     if torch.cuda.is_available():
         try:
             free, _ = torch.cuda.mem_get_info()
