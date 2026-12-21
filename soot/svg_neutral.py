@@ -44,7 +44,12 @@ ROOT = Path(__file__).resolve().parent.parent
 # scripts and math symbols: matplotlib measures the text with it; the page that shows the SVG serves Inter.
 FONT = ROOT / "fonts" / "Inter-Regular-subset.ttf"  # metrics for the layout only; the site serves Inter
 SVGO = "svgo@4.0.0"
-RASTER_DPI = 200  # dense layers; the figures show at 700-1100 CSS px, so this is about 2x
+RASTER_DPI = 200  # dense layers, at most; a figure's raster is also capped at MAX_RASTER_PX across
+# The site shows every figure at most 832 CSS px wide (its text column): twice that covers 2x screens.
+MAX_RASTER_PX = 1664
+# Dense layers are greyscale points and fills: their grey and alpha are rounded to this many levels
+# before the lossless WebP, which keeps edges crisp and roughly halves the bytes (8 bits would be 256).
+GREY_LEVELS = 16
 DENSE = 400  # an artist with more vertices / points / cells than this is rasterised
 FONT_STACK = "var(--font-sans,'Inter Variable',Inter,system-ui,sans-serif)"
 
@@ -147,12 +152,19 @@ class Palette:
         return Image.fromarray(np.dstack([v, v, v, a]), "RGBA")
 
 
+def _levels(im: Image.Image, n: int = GREY_LEVELS) -> Image.Image:
+    """Grey and alpha rounded to n evenly spaced levels (the layers are grey: R = G = B)."""
+    lut = [round(round(x / 255 * (n - 1)) * 255 / (n - 1)) for x in range(256)]
+    v, a = im.getchannel("R").point(lut), im.getchannel("A").point(lut)
+    return Image.merge("RGBA", (v, v, v, a))
+
+
 def _encode(im: Image.Image) -> str:
-    """Smallest of lossless WebP and lossy WebP (q 90, lossless alpha), as a data URI."""
+    """Smallest of lossless WebP (GREY_LEVELS levels) and lossy WebP (q 90, lossless alpha), as a data URI."""
     best = None
-    for kw in (dict(lossless=True, quality=100, method=6), dict(quality=90, method=6, alpha_quality=100)):
+    for img, kw in ((_levels(im), dict(lossless=True, quality=100, method=6)), (im, dict(quality=90, method=6, alpha_quality=100))):
         b = io.BytesIO()
-        im.save(b, "WEBP", **kw)
+        img.save(b, "WEBP", **kw)
         if best is None or b.tell() < len(best):
             best = b.getvalue()
     return "data:image/webp;base64," + base64.b64encode(best).decode()
@@ -260,7 +272,8 @@ class Exporter:
         for lines in ("vector", "raster"):
             nr = self._rasterise(fig, lines == "raster")
             buf = io.StringIO()
-            fig.savefig(buf, format="svg", dpi=RASTER_DPI, metadata={"Date": None, "Creator": None})
+            dpi = min(RASTER_DPI, MAX_RASTER_PX / fig.get_figwidth())
+            fig.savefig(buf, format="svg", dpi=dpi, metadata={"Date": None, "Creator": None})
             variants[lines] = (nr, *self._post(buf.getvalue(), name))
         plt.close(fig)
         replaces, budget = self.site.get(name, (None, None))
