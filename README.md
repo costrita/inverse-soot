@@ -32,6 +32,7 @@ The science behind it: [Laser-induced incandescence](https://en.wikipedia.org/wi
 The problem: [below](#the-problem).
 The solution: [`soot/`](soot/) (physics, data, network, baseline, evaluation).
 The graphs associated with the solution: [`graphs/`](graphs/).
+Language-neutral SVGs of the same figures, for translation: `make plots-svg` writes [`graphs/svg/`](graphs/svg/), text kept as `<text>` keyed in `data-i18n`, keys and English text in [`graphs/svg/texts.json`](graphs/svg/texts.json).
 The report: [`docs/report.pdf`](docs/report.pdf) (source [`docs/report.typ`](docs/report.typ), Markdown version [`docs/report.md`](docs/report.md)).
 
 ## The problem

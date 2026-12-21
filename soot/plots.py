@@ -1,9 +1,13 @@
 """Draw every figure into graphs/ as PNG and PDF (python -m soot.plots).
 
 Monochrome-friendly: methods are told apart by line style, marker and grey level, not by colour.
+
+python -m soot.plots --svg-neutral writes language-neutral SVGs to graphs/svg/ instead, with every
+text keyed for translation (see soot/svg_neutral.py); the PNG and PDF are left alone.
 """
 
 import json
+import sys
 
 import matplotlib
 
@@ -40,7 +44,18 @@ STYLES = ("-", "--", "-.", ":", (0, (5, 1, 1, 1)))
 BASE = dict(F=0.15e4, Tg=1800.0, p=1e5)
 
 
+SVG = None  # an svg_neutral.Exporter in --svg-neutral mode
+
+# --svg-neutral: the site image each figure replaces, and its size in bytes (the SVG's gzip budget)
+SITE = {g: (f"src/assets/docs/soot/{g.replace('_', '-')}.webp", b) for g, b in (
+    ("calibration", 60998), ("error_vs_noise", 64570), ("failure_map", 49830), ("polydisperse", 63754),
+    ("pred_vs_true", 124920), ("signals_vs_d", 72304), ("speed_accuracy", 56022), ("temperature_decays", 67724))}
+
+
 def save(fig, name):
+    if SVG is not None:
+        SVG.save(fig, name)
+        return
     C.GRAPHS_DIR.mkdir(exist_ok=True)
     fig.savefig(C.GRAPHS_DIR / f"{name}.png", dpi=200)
     fig.savefig(C.GRAPHS_DIR / f"{name}.pdf", metadata={"CreationDate": None})  # reproducible bytes
@@ -301,5 +316,14 @@ def main():
     fig_poly(m, p)
 
 
-if __name__ == "__main__":
+def main_svg():
+    global SVG
+    from .svg_neutral import Exporter
+
+    SVG = Exporter("soot", C.GRAPHS_DIR / "svg", SITE)
     main()
+    SVG.finish("inverse-soot")
+
+
+if __name__ == "__main__":
+    main_svg() if "--svg-neutral" in sys.argv[1:] else main()

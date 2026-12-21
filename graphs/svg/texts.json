@@ -1,0 +1,652 @@
+{
+ "project": "inverse-soot",
+ "generated_by": "make plots-svg",
+ "conventions": {
+  "keys": "data-i18n on each <text>; the same key on every line of a multi-line text, with data-line",
+  "line_breaks": "\\n in a text is a line break; keep the number of lines",
+  "scripts": "^{...} superscript, _{...} subscript (rendered as <tspan>s)",
+  "numbers": "number-only texts have data-num: integer, decimal (separator '.') or power (10⁻⁴)",
+  "colours": "site negative of the PNG: 0.039 + 0.961 (1 - grey) on #0a0a0a",
+  "font": "var(--font-sans,'Inter Variable',Inter,system-ui,sans-serif)",
+  "budget": "budget_bytes is the size of the site image it replaces; gzip_bytes must not exceed it"
+ },
+ "figures": {
+  "signals_vs_d": {
+   "file": "signals_vs_d.svg",
+   "replaces": "src/assets/docs/soot/signals-vs-d.webp",
+   "budget_bytes": 72304,
+   "fallback": false,
+   "dense_lines": "vector",
+   "raster_layers": 0,
+   "bytes": 40384,
+   "gzip_bytes": 5031,
+   "texts": {
+    "soot.signals_vs_d.a0.xlabel": "time after the laser peak (ns)",
+    "soot.signals_vs_d.a0.ylabel": "red-channel signal / peak",
+    "soot.signals_vs_d.a0.title": "(a) LII decay at 650 nm, F = 0.15 J/cm²",
+    "soot.signals_vs_d.a0.legend.0": "d = 5 nm",
+    "soot.signals_vs_d.a0.legend.1": "d = 10 nm",
+    "soot.signals_vs_d.a0.legend.2": "d = 20 nm",
+    "soot.signals_vs_d.a0.legend.3": "d = 40 nm",
+    "soot.signals_vs_d.a0.legend.4": "d = 80 nm",
+    "soot.signals_vs_d.a1.xlabel": "gate centre (ns)",
+    "soot.signals_vs_d.a1.ylabel": "counts per sample / peak",
+    "soot.signals_vs_d.a1.title": "(b) Gated and noisy, peak SNR 30",
+    "soot.signals_vs_d.a1.legend.0": "d = 5 nm",
+    "soot.signals_vs_d.a1.legend.1": "d = 20 nm",
+    "soot.signals_vs_d.a1.legend.2": "d = 80 nm"
+   },
+   "numbers": [
+    {
+     "text": "10⁰",
+     "format": "power"
+    },
+    {
+     "text": "10¹",
+     "format": "power"
+    },
+    {
+     "text": "10²",
+     "format": "power"
+    },
+    {
+     "text": "10³",
+     "format": "power"
+    },
+    {
+     "text": "10⁻⁴",
+     "format": "power"
+    },
+    {
+     "text": "10⁻³",
+     "format": "power"
+    },
+    {
+     "text": "10⁻²",
+     "format": "power"
+    },
+    {
+     "text": "10⁻¹",
+     "format": "power"
+    },
+    {
+     "text": "0.0",
+     "format": "decimal"
+    },
+    {
+     "text": "0.2",
+     "format": "decimal"
+    },
+    {
+     "text": "0.4",
+     "format": "decimal"
+    },
+    {
+     "text": "0.6",
+     "format": "decimal"
+    },
+    {
+     "text": "0.8",
+     "format": "decimal"
+    },
+    {
+     "text": "1.0",
+     "format": "decimal"
+    }
+   ]
+  },
+  "temperature_decays": {
+   "file": "temperature_decays.svg",
+   "replaces": "src/assets/docs/soot/temperature-decays.webp",
+   "budget_bytes": 67724,
+   "fallback": false,
+   "dense_lines": "vector",
+   "raster_layers": 0,
+   "bytes": 36990,
+   "gzip_bytes": 5080,
+   "texts": {
+    "soot.temperature_decays.a0.xlabel": "time after the laser peak (ns)",
+    "soot.temperature_decays.a0.ylabel": "particle temperature (K)",
+    "soot.temperature_decays.a0.title": "(a) Cooling by size (F = 0.15 J/cm²)",
+    "soot.temperature_decays.a0.legend.title": "lines: model, circles:\ntwo-colour pyrometry",
+    "soot.temperature_decays.a0.legend.0": "5 nm",
+    "soot.temperature_decays.a0.legend.1": "10 nm",
+    "soot.temperature_decays.a0.legend.2": "20 nm",
+    "soot.temperature_decays.a0.legend.3": "40 nm",
+    "soot.temperature_decays.a0.legend.4": "80 nm",
+    "soot.temperature_decays.a1.xlabel": "time (ns)",
+    "soot.temperature_decays.a1.ylabel": "particle temperature (K)",
+    "soot.temperature_decays.a1.title": "(b) Fluence, d = 30 nm",
+    "soot.temperature_decays.a1.legend.0": "0.08 J/cm²",
+    "soot.temperature_decays.a1.legend.1": "0.15 J/cm²",
+    "soot.temperature_decays.a1.legend.2": "0.25 J/cm²",
+    "soot.temperature_decays.a1.legend.3": "0.40 J/cm²",
+    "soot.temperature_decays.a2.xlabel": "time (ns)",
+    "soot.temperature_decays.a2.ylabel": "diameter (nm)",
+    "soot.temperature_decays.a2.title": "(c) Sublimation shrinks the particle"
+   },
+   "numbers": [
+    {
+     "text": "10⁰",
+     "format": "power"
+    },
+    {
+     "text": "10¹",
+     "format": "power"
+    },
+    {
+     "text": "10²",
+     "format": "power"
+    },
+    {
+     "text": "10³",
+     "format": "power"
+    },
+    {
+     "text": "2000",
+     "format": "integer"
+    },
+    {
+     "text": "2500",
+     "format": "integer"
+    },
+    {
+     "text": "3000",
+     "format": "integer"
+    },
+    {
+     "text": "3500",
+     "format": "integer"
+    },
+    {
+     "text": "4000",
+     "format": "integer"
+    },
+    {
+     "text": "0",
+     "format": "integer"
+    },
+    {
+     "text": "100",
+     "format": "integer"
+    },
+    {
+     "text": "200",
+     "format": "integer"
+    },
+    {
+     "text": "300",
+     "format": "integer"
+    },
+    {
+     "text": "4500",
+     "format": "integer"
+    },
+    {
+     "text": "−20",
+     "format": "integer"
+    },
+    {
+     "text": "20",
+     "format": "integer"
+    },
+    {
+     "text": "40",
+     "format": "integer"
+    },
+    {
+     "text": "60",
+     "format": "integer"
+    },
+    {
+     "text": "26",
+     "format": "integer"
+    },
+    {
+     "text": "27",
+     "format": "integer"
+    },
+    {
+     "text": "28",
+     "format": "integer"
+    },
+    {
+     "text": "29",
+     "format": "integer"
+    },
+    {
+     "text": "30",
+     "format": "integer"
+    }
+   ]
+  },
+  "pred_vs_true": {
+   "file": "pred_vs_true.svg",
+   "replaces": "src/assets/docs/soot/pred-vs-true.webp",
+   "budget_bytes": 124920,
+   "fallback": false,
+   "dense_lines": "vector",
+   "raster_layers": 4,
+   "bytes": 111045,
+   "gzip_bytes": 70637,
+   "texts": {
+    "soot.pred_vs_true.a0.xlabel": "true diameter (nm)",
+    "soot.pred_vs_true.a0.ylabel": "estimated diameter (nm)",
+    "soot.pred_vs_true.a0.title": "(a) Estimated against true\npeak SNR 3",
+    "soot.pred_vs_true.a0.legend.0": "least squares",
+    "soot.pred_vs_true.a0.legend.1": "neural network",
+    "soot.pred_vs_true.a1.xlabel": "true diameter (nm)",
+    "soot.pred_vs_true.a1.ylabel": "relative error (%)",
+    "soot.pred_vs_true.a1.title": "(b) Neural network, peak SNR 30\nmedian 0.75 %, 68 % coverage 63 %",
+    "soot.pred_vs_true.a1.legend.0": "±2σ stated (running mean)",
+    "soot.pred_vs_true.a2.xlabel": "true diameter (nm)",
+    "soot.pred_vs_true.a2.ylabel": "relative error (%)",
+    "soot.pred_vs_true.a2.title": "(c) Least squares, peak SNR 30\nmedian 0.71 %, 68 % coverage 67 %",
+    "soot.pred_vs_true.a2.legend.0": "±2σ stated (running mean)"
+   },
+   "numbers": [
+    {
+     "text": "5",
+     "format": "integer"
+    },
+    {
+     "text": "10",
+     "format": "integer"
+    },
+    {
+     "text": "20",
+     "format": "integer"
+    },
+    {
+     "text": "40",
+     "format": "integer"
+    },
+    {
+     "text": "80",
+     "format": "integer"
+    },
+    {
+     "text": "−6",
+     "format": "integer"
+    },
+    {
+     "text": "−4",
+     "format": "integer"
+    },
+    {
+     "text": "−2",
+     "format": "integer"
+    },
+    {
+     "text": "0",
+     "format": "integer"
+    },
+    {
+     "text": "2",
+     "format": "integer"
+    },
+    {
+     "text": "4",
+     "format": "integer"
+    },
+    {
+     "text": "6",
+     "format": "integer"
+    }
+   ]
+  },
+  "error_vs_noise": {
+   "file": "error_vs_noise.svg",
+   "replaces": "src/assets/docs/soot/error-vs-noise.webp",
+   "budget_bytes": 64570,
+   "fallback": false,
+   "dense_lines": "vector",
+   "raster_layers": 0,
+   "bytes": 21600,
+   "gzip_bytes": 2482,
+   "texts": {
+    "soot.error_vs_noise.a0.xlabel": "peak SNR per 1 ns sample",
+    "soot.error_vs_noise.a0.ylabel": "|relative error| in d (%)",
+    "soot.error_vs_noise.a0.title": "(a) Accuracy against detector noise",
+    "soot.error_vs_noise.a0.legend.0": "Neural network, median",
+    "soot.error_vs_noise.a0.legend.1": "Neural network, 90th percentile",
+    "soot.error_vs_noise.a0.legend.2": "Least squares, median",
+    "soot.error_vs_noise.a0.legend.3": "Least squares, 90th percentile",
+    "soot.error_vs_noise.a0.legend.4": "Hybrid (NN start + 4 LM steps), median",
+    "soot.error_vs_noise.a1.xlabel": "peak SNR per 1 ns sample",
+    "soot.error_vs_noise.a1.ylabel": "median predicted σ(ln d) (%)",
+    "soot.error_vs_noise.a1.title": "(b) Stated uncertainty",
+    "soot.error_vs_noise.a1.legend.0": "Neural network",
+    "soot.error_vs_noise.a1.legend.1": "Least squares"
+   },
+   "numbers": [
+    {
+     "text": "10¹",
+     "format": "power"
+    },
+    {
+     "text": "10²",
+     "format": "power"
+    },
+    {
+     "text": "10⁻¹",
+     "format": "power"
+    },
+    {
+     "text": "10⁰",
+     "format": "power"
+    }
+   ]
+  },
+  "calibration": {
+   "file": "calibration.svg",
+   "replaces": "src/assets/docs/soot/calibration.webp",
+   "budget_bytes": 60998,
+   "fallback": false,
+   "dense_lines": "vector",
+   "raster_layers": 0,
+   "bytes": 29387,
+   "gzip_bytes": 3335,
+   "texts": {
+    "soot.calibration.a0.xlabel": "nominal probability of the interval",
+    "soot.calibration.a0.ylabel": "fraction of true d inside",
+    "soot.calibration.a0.title": "peak SNR 3",
+    "soot.calibration.a0.legend.0": "Network (recalibrated)",
+    "soot.calibration.a0.legend.1": "Network (raw ensemble)",
+    "soot.calibration.a0.legend.2": "Least squares (linearised)",
+    "soot.calibration.a1.xlabel": "nominal probability of the interval",
+    "soot.calibration.a1.title": "peak SNR 30",
+    "soot.calibration.a2.xlabel": "nominal probability of the interval",
+    "soot.calibration.a2.title": "peak SNR 300"
+   },
+   "numbers": [
+    {
+     "text": "0.0",
+     "format": "decimal"
+    },
+    {
+     "text": "0.2",
+     "format": "decimal"
+    },
+    {
+     "text": "0.4",
+     "format": "decimal"
+    },
+    {
+     "text": "0.6",
+     "format": "decimal"
+    },
+    {
+     "text": "0.8",
+     "format": "decimal"
+    },
+    {
+     "text": "1.0",
+     "format": "decimal"
+    }
+   ]
+  },
+  "speed_accuracy": {
+   "file": "speed_accuracy.svg",
+   "replaces": "src/assets/docs/soot/speed-accuracy.webp",
+   "budget_bytes": 56022,
+   "fallback": false,
+   "dense_lines": "vector",
+   "raster_layers": 0,
+   "bytes": 7290,
+   "gzip_bytes": 1373,
+   "texts": {
+    "soot.speed_accuracy.a0.xlabel": "time per estimate (s), one desktop CPU",
+    "soot.speed_accuracy.a0.ytick.0": "Network, PyTorch, batched",
+    "soot.speed_accuracy.a0.ytick.1": "Network, PyTorch, one signal",
+    "soot.speed_accuracy.a0.ytick.2": "Network, TypeScript, one signal",
+    "soot.speed_accuracy.a0.ytick.3": "Hybrid, NumPy, batched on 30 cores",
+    "soot.speed_accuracy.a0.ytick.4": "Hybrid, TypeScript (18 model runs, est.)",
+    "soot.speed_accuracy.a0.ytick.5": "Least squares, NumPy, batched on 30 cores",
+    "soot.speed_accuracy.a0.ytick.6": "Least squares, TypeScript (95 model runs, est.)",
+    "soot.speed_accuracy.a0.ytick.7": "Least squares, NumPy, one signal",
+    "soot.speed_accuracy.a0.text.0": "6 µs   (median error 0.75 %)",
+    "soot.speed_accuracy.a0.text.1": "143 µs   (median error 0.75 %)",
+    "soot.speed_accuracy.a0.text.2": "172 µs   (median error 0.75 %)",
+    "soot.speed_accuracy.a0.text.3": "6.4 ms   (median error 0.71 %)",
+    "soot.speed_accuracy.a0.text.4": "32.8 ms   (median error 0.71 %)",
+    "soot.speed_accuracy.a0.text.5": "24.8 ms   (median error 0.71 %)",
+    "soot.speed_accuracy.a0.text.6": "172.9 ms   (median error 0.71 %)",
+    "soot.speed_accuracy.a0.text.7": "11.6 s   (median error 0.71 %)",
+    "soot.speed_accuracy.a0.title": "Speed, with the accuracy at peak SNR 30"
+   },
+   "numbers": [
+    {
+     "text": "10⁻⁷",
+     "format": "power"
+    },
+    {
+     "text": "10⁻⁵",
+     "format": "power"
+    },
+    {
+     "text": "10⁻³",
+     "format": "power"
+    },
+    {
+     "text": "10⁻¹",
+     "format": "power"
+    },
+    {
+     "text": "10¹",
+     "format": "power"
+    },
+    {
+     "text": "10³",
+     "format": "power"
+    }
+   ]
+  },
+  "failure_map": {
+   "file": "failure_map.svg",
+   "replaces": "src/assets/docs/soot/failure-map.webp",
+   "budget_bytes": 49830,
+   "fallback": false,
+   "dense_lines": "vector",
+   "raster_layers": 2,
+   "bytes": 23259,
+   "gzip_bytes": 2789,
+   "texts": {
+    "soot.failure_map.a0.xlabel": "true diameter (nm)",
+    "soot.failure_map.a0.ylabel": "fluence (J/cm²)",
+    "soot.failure_map.a0.title": "Neural network: median |error| (%), SNR 30",
+    "soot.failure_map.a1.xlabel": "true diameter (nm)",
+    "soot.failure_map.a1.title": "Least squares: median |error| (%), SNR 30"
+   },
+   "numbers": [
+    {
+     "text": "5",
+     "format": "integer"
+    },
+    {
+     "text": "10",
+     "format": "integer"
+    },
+    {
+     "text": "20",
+     "format": "integer"
+    },
+    {
+     "text": "40",
+     "format": "integer"
+    },
+    {
+     "text": "80",
+     "format": "integer"
+    },
+    {
+     "text": "0.10",
+     "format": "decimal"
+    },
+    {
+     "text": "0.15",
+     "format": "decimal"
+    },
+    {
+     "text": "0.20",
+     "format": "decimal"
+    },
+    {
+     "text": "0.25",
+     "format": "decimal"
+    },
+    {
+     "text": "0.30",
+     "format": "decimal"
+    },
+    {
+     "text": "0.35",
+     "format": "decimal"
+    },
+    {
+     "text": "0.40",
+     "format": "decimal"
+    },
+    {
+     "text": "0.8",
+     "format": "decimal"
+    },
+    {
+     "text": "1.1",
+     "format": "decimal"
+    },
+    {
+     "text": "1.6",
+     "format": "decimal"
+    },
+    {
+     "text": "1.3",
+     "format": "decimal"
+    },
+    {
+     "text": "0.7",
+     "format": "decimal"
+    },
+    {
+     "text": "1.0",
+     "format": "decimal"
+    },
+    {
+     "text": "0.5",
+     "format": "decimal"
+    },
+    {
+     "text": "1.2",
+     "format": "decimal"
+    },
+    {
+     "text": "0.6",
+     "format": "decimal"
+    },
+    {
+     "text": "0.9",
+     "format": "decimal"
+    },
+    {
+     "text": "0.4",
+     "format": "decimal"
+    },
+    {
+     "text": "1.5",
+     "format": "decimal"
+    },
+    {
+     "text": "0.3",
+     "format": "decimal"
+    },
+    {
+     "text": "0.0",
+     "format": "decimal"
+    },
+    {
+     "text": "0.2",
+     "format": "decimal"
+    },
+    {
+     "text": "1.4",
+     "format": "decimal"
+    }
+   ]
+  },
+  "polydisperse": {
+   "file": "polydisperse.svg",
+   "replaces": "src/assets/docs/soot/polydisperse.webp",
+   "budget_bytes": 63754,
+   "fallback": false,
+   "dense_lines": "vector",
+   "raster_layers": 3,
+   "bytes": 49084,
+   "gzip_bytes": 26892,
+   "texts": {
+    "soot.polydisperse.a0.xlabel": "true CMD (nm)",
+    "soot.polydisperse.a0.ylabel": "network CMD (nm)",
+    "soot.polydisperse.a0.title": "(a) Count median diameter\nmedian error 2 %",
+    "soot.polydisperse.a1.xlabel": "true σg",
+    "soot.polydisperse.a1.ylabel": "network σg",
+    "soot.polydisperse.a1.title": "(b) Width: RMSE 0.040 (prior 0.174)",
+    "soot.polydisperse.a2.xlabel": "true σg",
+    "soot.polydisperse.a2.ylabel": "fitted diameter / CMD",
+    "soot.polydisperse.a2.title": "(c) A monodisperse fit sees a larger size",
+    "soot.polydisperse.a2.legend.0": "monodisperse fit / CMD",
+    "soot.polydisperse.a2.legend.1": "d32 / CMD",
+    "soot.polydisperse.a2.legend.2": "d43 / CMD",
+    "soot.polydisperse.title": "Lognormal size distributions, peak SNR 100"
+   },
+   "numbers": [
+    {
+     "text": "10¹",
+     "format": "power"
+    },
+    {
+     "text": "10²",
+     "format": "power"
+    },
+    {
+     "text": "1.0",
+     "format": "decimal"
+    },
+    {
+     "text": "1.2",
+     "format": "decimal"
+    },
+    {
+     "text": "1.4",
+     "format": "decimal"
+    },
+    {
+     "text": "1.6",
+     "format": "decimal"
+    },
+    {
+     "text": "1.1",
+     "format": "decimal"
+    },
+    {
+     "text": "1.3",
+     "format": "decimal"
+    },
+    {
+     "text": "1.5",
+     "format": "decimal"
+    },
+    {
+     "text": "1.8",
+     "format": "decimal"
+    },
+    {
+     "text": "2.0",
+     "format": "decimal"
+    },
+    {
+     "text": "2.2",
+     "format": "decimal"
+    }
+   ]
+  }
+ }
+}

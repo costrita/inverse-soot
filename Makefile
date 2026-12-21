@@ -2,7 +2,7 @@
 PY := uv run python -u
 export PYTHONUNBUFFERED := 1
 
-.PHONY: all data train evaluate plots export report test test-py test-ts clean
+.PHONY: all data train evaluate plots plots-svg export report test test-py test-ts clean
 
 all: data train evaluate export plots test report
 
@@ -17,6 +17,9 @@ evaluate:    ## network vs least-squares baseline (results/)
 
 plots:       ## figures (graphs/*.png, graphs/*.pdf)
 	$(PY) -m soot.plots
+
+plots-svg:   ## language-neutral SVGs keyed for translation (graphs/svg/; svgo through bunx or npx)
+	$(PY) -m soot.plots --svg-neutral
 
 export:      ## browser weights, forward-model constants and test vectors (export/)
 	$(PY) -m soot.export
