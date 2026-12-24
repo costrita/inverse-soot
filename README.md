@@ -195,4 +195,5 @@ data/           generated datasets (git-ignored)
 MIT, see [LICENSE](LICENSE), except the header image
 [`docs/img/candle-flame.jpg`](docs/img/candle-flame.jpg): © domdomegg,
 [*Candle flame closeup.jpg*](https://commons.wikimedia.org/wiki/File:Candle_flame_closeup.jpg),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized. The Inter subset in `fonts/` is under the SIL
+Open Font License 1.1 ([`fonts/OFL.txt`](fonts/OFL.txt)).
